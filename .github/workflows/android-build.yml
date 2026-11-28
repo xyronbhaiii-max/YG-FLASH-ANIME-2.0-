@@ -31,6 +31,8 @@ jobs:
     name: Build YG FLASH ANIME Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Repository
@@ -96,8 +98,9 @@ jobs:
         working-directory: android
         run: |
           ./gradlew assembleDebug --stacktrace --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk ../YG-FLASH-ANIME-debug.apk
-          ls -lh ../YG-FLASH-ANIME-debug.apk
+          ls -lh ../app-debug.apk ../YG-FLASH-ANIME-debug.apk
 
       - name: Build Signed Release APK (If Signing Secrets Configured)
         if: ${{ (inputs.build_type || 'debug') == 'release' || (inputs.build_type || 'debug') == 'both' }}
@@ -136,6 +139,22 @@ jobs:
           name: YG-FLASH-ANIME-release-apk
           path: YG-FLASH-ANIME-release-*.apk
           retention-days: 30
+
+      - name: Publish Debug APK to GitHub Releases
+        if: ${{ github.event_name != 'pull_request' && hashFiles('app-debug.apk') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          RELEASE_FILES="app-debug.apk YG-FLASH-ANIME-debug.apk"
+          if [ -f "YG-FLASH-ANIME-release-signed.apk" ]; then
+            RELEASE_FILES="$RELEASE_FILES YG-FLASH-ANIME-release-signed.apk"
+          fi
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" $RELEASE_FILES \
+            --title "YG FLASH ANIME $TAG" \
+            --notes "Automated Android APK build from workflow run #${{ github.run_number }} (${{ github.sha }})." \
+            --latest
 
       - name: Write Build Summary
         if: always()
