@@ -28,7 +28,7 @@ import {
 import { useApp, ThemeType, ThemeMode } from "../context/AppContext";
 import { auth } from "../lib/firebase";
 import { sound, SoundPack } from "../utils/sound";
-import { apiUrl } from "../utils/apiUrl";
+import { apiUrl, resolveMediaUrl } from "../utils/apiUrl";
 import { BLINK_STAR_IMAGE, BRAND_LOGO_IMAGE } from "../assets/brandAssetsData";
 
 export const ProfileAndSettingsView: React.FC = () => {
@@ -268,7 +268,7 @@ export const ProfileAndSettingsView: React.FC = () => {
               <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md animate-logo-aura">
                 {profilePicture ? (
                   <img
-                    src={profilePicture}
+                    src={resolveMediaUrl(profilePicture)}
                     alt={displayName}
                     className="w-full h-full object-cover"
                   />
@@ -909,7 +909,7 @@ export const ProfileAndSettingsView: React.FC = () => {
             <div className="w-28 h-28 rounded-3xl overflow-hidden border-2 border-[var(--border-subtle)] shadow-xl bg-[var(--bg-surface)]">
               {profilePicture ? (
                 <img
-                  src={profilePicture}
+                  src={resolveMediaUrl(profilePicture)}
                   alt={displayName}
                   className="w-full h-full object-cover"
                 />

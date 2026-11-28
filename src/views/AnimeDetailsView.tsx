@@ -105,9 +105,13 @@ export const AnimeDetailsView: React.FC = () => {
         });
         if (activeAnimeIdRef.current !== targetAnimeId) return;
         if (res.ok) {
-          const data = await res.json();
-          if (activeAnimeIdRef.current !== targetAnimeId) return;
-          setAnime(data.anime);
+          const contentType = res.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) return;
+          const data = await res.json().catch(() => null);
+          if (activeAnimeIdRef.current !== targetAnimeId || !data) return;
+          if (data.anime) {
+            setAnime(data.anime);
+          }
           serverEpsRef.current = Array.isArray(data.episodes) ? data.episodes : [];
           if (data.anime?.streamingSources?.[0]?.name) {
             setSelectedSource(data.anime.streamingSources[0].name);

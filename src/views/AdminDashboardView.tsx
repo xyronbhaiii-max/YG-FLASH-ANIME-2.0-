@@ -70,7 +70,7 @@ import {
   VideoQualityCode,
   normalizeQualityCode,
 } from "../utils/videoQuality";
-import { apiUrl } from "../utils/apiUrl";
+import { apiUrl, resolveMediaUrl } from "../utils/apiUrl";
 import { sound } from "../utils/sound";
 
 function createEmptyQualityMap(): Record<VideoQualityCode, string> {
@@ -289,8 +289,8 @@ export const AdminDashboardView: React.FC = () => {
       if (token) {
         const res = await adminFetch("/api/anime?includeUnpublished=true&safeMode=false");
         if (res.ok) {
-          const data = await res.json();
-          const serverItems: Anime[] = (data.anime || []).map((item: Anime) => ({
+          const data = await res.json().catch(() => ({}));
+          const serverItems: Anime[] = (data?.anime || []).map((item: Anime) => ({
             ...item,
             genres: Array.isArray(item?.genres) ? item.genres : [],
           }));
@@ -331,12 +331,12 @@ export const AdminDashboardView: React.FC = () => {
         adminFetch("/api/admin/users"),
       ]);
       if (statsRes.ok) {
-        const sData = await statsRes.json();
-        setAdminStats(sData.stats || null);
+        const sData = await statsRes.json().catch(() => ({}));
+        setAdminStats(sData?.stats || null);
       }
       if (usersRes.ok) {
-        const uData = await usersRes.json();
-        setAdminUsers(Array.isArray(uData.users) ? uData.users : []);
+        const uData = await usersRes.json().catch(() => ({}));
+        setAdminUsers(Array.isArray(uData?.users) ? uData.users : []);
       }
       if (!statsRes.ok || !usersRes.ok) {
         setInsightsError("Some server metrics could not be fetched. Ensure backend admin token is active.");
@@ -506,14 +506,14 @@ export const AdminDashboardView: React.FC = () => {
     sound.playClick();
     try {
       const res = await fetch(apiUrl(`/api/anilist/search?q=${encodeURIComponent(aniListQuery.trim())}`));
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setAniListResults(data.results || []);
-        if ((data.results || []).length === 0) {
+        setAniListResults(data?.results || []);
+        if ((data?.results || []).length === 0) {
           setModalFeedback({ text: "No AniList titles found matching that query.", isError: true });
         }
       } else {
-        setModalFeedback({ text: data.error || "AniList search failed.", isError: true });
+        setModalFeedback({ text: data?.error || "AniList search failed.", isError: true });
       }
     } catch {
       setModalFeedback({ text: "Network error reaching AniList.", isError: true });
@@ -565,7 +565,7 @@ export const AdminDashboardView: React.FC = () => {
     sound.playClick();
     try {
       const res = await fetch(apiUrl(`/api/anilist/search?q=${encodeURIComponent(q)}`));
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       const first = Array.isArray(data?.results) ? data.results[0] : null;
       if (!res.ok || !first) {
         setModalFeedback({ text: `No AniList credits found for "${q}".`, isError: true });
@@ -686,8 +686,8 @@ export const AdminDashboardView: React.FC = () => {
         return;
       }
 
-      const data = await res.json();
-      if (res.ok && data.url) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.url) {
         if (targetField === "poster") setFormPoster(data.url);
         if (targetField === "banner") setFormBanner(data.url);
         sound.playSuccess();
@@ -1752,14 +1752,14 @@ export const AdminDashboardView: React.FC = () => {
     sound.playClick();
     try {
       const res = await fetch(apiUrl(`/api/stream/hls-inspect?url=${encodeURIComponent(raw)}`));
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setHlsInspectState({ loading: false, error: data.error || "Failed to inspect HLS playlist." });
+        setHlsInspectState({ loading: false, error: data?.error || "Failed to inspect HLS playlist." });
         return;
       }
       setHlsInspectState({
         loading: false,
-        variants: Array.isArray(data.variants) ? data.variants : [],
+        variants: Array.isArray(data?.variants) ? data.variants : [],
       });
     } catch {
       setHlsInspectState({ loading: false, error: "Network error inspecting HLS playlist." });
@@ -2145,7 +2145,7 @@ export const AdminDashboardView: React.FC = () => {
                     <div className="w-10 h-14 rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shrink-0 flex items-center justify-center">
                       {anime.posterImage ? (
                         <img
-                          src={anime.posterImage}
+                          src={resolveMediaUrl(anime.posterImage)}
                           alt={anime.title}
                           className="w-full h-full object-cover"
                           referrerPolicy="no-referrer"
@@ -2382,7 +2382,7 @@ export const AdminDashboardView: React.FC = () => {
                       {formPoster && (
                         <div className="w-11 h-14 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
                           <img
-                            src={formPoster}
+                            src={resolveMediaUrl(formPoster)}
                             alt="Poster preview"
                             className="w-full h-full object-cover"
                             referrerPolicy="no-referrer"
@@ -2418,7 +2418,7 @@ export const AdminDashboardView: React.FC = () => {
                       {formBanner && (
                         <div className="w-16 h-11 rounded-lg overflow-hidden border border-white/15 bg-black shrink-0">
                           <img
-                            src={formBanner}
+                            src={resolveMediaUrl(formBanner)}
                             alt="Banner preview"
                             className="w-full h-full object-cover"
                             referrerPolicy="no-referrer"
@@ -3928,7 +3928,7 @@ export const AdminDashboardView: React.FC = () => {
                             <div className="flex items-center gap-2.5 min-w-0">
                               {ep.thumbnailUrl ? (
                                 <img
-                                  src={ep.thumbnailUrl}
+                                  src={resolveMediaUrl(ep.thumbnailUrl)}
                                   alt={ep.title}
                                   className="w-11 h-8 rounded object-cover border border-white/10 shrink-0"
                                   referrerPolicy="no-referrer"

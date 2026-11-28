@@ -8,6 +8,7 @@ import {
   isActiveContinueWatchingItem,
   dedupeWatchHistoryByAnime,
 } from "../utils/historyDedupe";
+import { resolveMediaUrl } from "../utils/apiUrl";
 
 const POSTER_OPTIONS: { id: BackgroundPoster; label: string; thumb: string | null }[] = [
   { id: "rengoku", label: "Rengoku", thumb: "/assets/aistudio/45d41c027c9d9b08d7904e871fda8640_cb4c1154.jpg" },
@@ -278,7 +279,7 @@ export const HomeView: React.FC = () => {
                 >
                   <div className="relative aspect-video rounded-xl overflow-hidden bg-neutral-900">
                     <img
-                      src={item.poster}
+                      src={resolveMediaUrl(item.poster)}
                       alt={item.animeTitle}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                       referrerPolicy="no-referrer"

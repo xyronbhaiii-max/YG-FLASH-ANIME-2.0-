@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { ArrowLeft, Trash2, Play, Clock } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { dedupeWatchHistoryByAnime } from "../utils/historyDedupe";
+import { resolveMediaUrl } from "../utils/apiUrl";
 
 export const HistoryView: React.FC = () => {
   const { history, clearHistory, navigateTo, goBack, catalog, resumeAnimePlayback } = useApp();
@@ -86,7 +87,7 @@ export const HistoryView: React.FC = () => {
                 <div className="flex items-center gap-3.5 flex-1 min-w-0">
                   <div className="w-16 h-20 rounded-xl overflow-hidden bg-neutral-900 shrink-0 border border-white/5 relative">
                     <img
-                      src={item.poster}
+                      src={resolveMediaUrl(item.poster)}
                       alt={item.animeTitle}
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"

@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { BLINK_STAR_IMAGE, BRAND_LOGO_IMAGE } from "../assets/brandAssetsData";
+import { resolveMediaUrl } from "../utils/apiUrl";
 
 export const TopBar: React.FC = () => {
   const {
@@ -132,7 +133,7 @@ export const TopBar: React.FC = () => {
             <div className="w-8 h-8 rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {profilePicture ? (
                 <img
-                  src={profilePicture}
+                  src={resolveMediaUrl(profilePicture)}
                   alt={displayName}
                   className="w-full h-full object-cover"
                 />

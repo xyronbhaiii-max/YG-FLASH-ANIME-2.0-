@@ -2255,6 +2255,11 @@ app.post(
         return res.status(400).json({ error: "Empty video chunk received." });
       }
 
+      const MAX_UPLOAD_OFFSET_BYTES = 4 * 1024 * 1024 * 1024;
+      if (rawOffset !== undefined && (!Number.isFinite(chunkOffset) || chunkOffset < 0 || chunkOffset > MAX_UPLOAD_OFFSET_BYTES)) {
+        return res.status(400).json({ error: "Invalid chunk byte offset." });
+      }
+
       const tempFilename = `.part_${uploadId}${safeExt}`;
       const tempPath = path.join(UPLOADS_DIR, tempFilename);
 
@@ -2262,7 +2267,7 @@ app.post(
       const initFd = fs.openSync(tempPath, "a");
       fs.closeSync(initFd);
 
-      if (!Number.isNaN(chunkOffset) && chunkOffset >= 0) {
+      if (Number.isFinite(chunkOffset) && chunkOffset >= 0) {
         const handle = await fs.promises.open(tempPath, "r+");
         try {
           await handle.write(chunkBuffer, 0, chunkBuffer.length, chunkOffset);
@@ -3051,6 +3056,22 @@ app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     return res.status(400).json({ error: err.message || "Invalid file upload." });
   }
   return next(err);
+});
+
+// Serve exported clean source-code ZIP archive directly if present
+app.get("/download/yg-flash-anime-2.0-source.zip", (_req: Request, res: Response) => {
+  const candidates = [
+    path.resolve(process.cwd(), ".aistudio/artifacts/brain/7885f603-7de7-4107-b13c-bfd70075a009/yg-flash-anime-2.0-source.zip"),
+    "/tmp/yg-flash-anime-2.0-source.zip",
+  ];
+  const target = candidates.find((p) => fs.existsSync(p));
+  if (!target) {
+    return res.status(404).json({ error: "Source archive not generated yet." });
+  }
+  res.setHeader("Content-Type", "application/zip");
+  res.setHeader("Content-Disposition", 'attachment; filename="yg-flash-anime-2.0-source.zip"');
+  res.setHeader("Cache-Control", "no-store");
+  return res.sendFile(target);
 });
 
 // ==================== VITE & STATIC SERVING ====================
